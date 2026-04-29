@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JPC · Procurement Price System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#F7F5F0;--bg2:#EEEBe4;--surface:#FFFFFF;--surface2:#F4F1EC;--surface3:#EAE7E0;
+  --border:#E2DDD5;--border2:#CCC8BF;
+  --ink:#1C1A17;--ink2:#6B6760;--ink3:#A8A49D;
+  --red:#C0392B;--red-bg:#FCECEA;--red-bd:#F5C6CB;
+  --green:#1A6B3C;--green-bg:#EAF5EE;--green-bd:#B8DFC7;
+  --blue:#1C4080;--blue-bg:#EBF0FB;--blue-bd:#B8CAF0;
+  --amber:#8B6000;--amber-bg:#FFF8E1;--amber-bd:#FFE082;
+  --purple:#4A2880;--purple-bg:#F3EFFC;--purple-bd:#C5B3ED;
+  --mono:'JetBrains Mono',monospace;--sans:'Space Grotesk',sans-serif;
+  --r:6px;--rl:10px;--rxl:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
+  --shadow-lg:0 4px 16px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:100vh;line-height:1.5}
+::selection{background:var(--blue-bg);color:var(--blue)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--ink3)}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:240px;flex-shrink:0;background:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+.main{flex:1;overflow:auto;display:flex;flex-direction:column;background:var(--bg)}
+
+/* ── SIDEBAR ── */
+.sb-top{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-wordmark{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.sb-logo-box{width:32px;height:32px;background:var(--red);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;letter-spacing:-.02em;flex-shrink:0}
+.sb-brand{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.02em}
+.sb-sub{font-size:10px;color:rgba(255,255,255,.4);font-family:var(--mono);letter-spacing:.06em;margin-left:42px;margin-top:1px}
+.sb-nav{padding:12px 10px;flex:1;overflow-y:auto}
+.sb-section{font-size:9px;font-family:var(--mono);color:rgba(255,255,255,.3);letter-spacing:.12em;padding:10px 10px 4px;text-transform:uppercase}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);cursor:pointer;color:rgba(255,255,255,.55);font-size:12px;font-weight:500;margin-bottom:1px;border:none;background:none;width:100%;text-align:left;transition:all .12s;font-family:var(--sans)}
+.nav-btn svg{width:14px;height:14px;flex-shrink:0;stroke:currentColor}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.85)}
+.nav-btn.active{background:rgba(255,255,255,.12);color:#fff}
+.nav-badge{margin-left:auto;font-size:9px;font-family:var(--mono);background:var(--red);color:#fff;padding:1px 6px;border-radius:999px}
+.sb-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,.08)}
+.sf-row{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:rgba(255,255,255,.35);margin-bottom:5px;font-family:var(--mono)}
+.sf-val{color:rgba(255,255,255,.65);font-weight:500}
+.sf-val.red{color:#ff7b7b}
+.sf-val.green{color:#6ee7b7}
+
+/* ── TOPBAR ── */
+.topbar{padding:14px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);flex-shrink:0;gap:14px;box-shadow:0 1px 0 var(--border)}
+.tb-l{min-width:0}
+.tb-title{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.tb-sub{font-size:11px;color:var(--ink3);font-family:var(--mono);margin-top:1px}
+.btns{display:flex;gap:7px;align-items:center;flex-shrink:0}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:var(--r);border:1.5px solid transparent;cursor:pointer;font-size:12px;font-family:var(--sans);font-weight:500;transition:all .12s;white-space:nowrap;line-height:1}
+.btn svg{width:13px;height:13px;flex-shrink:0}
+.btn-primary{background:var(--ink);color:#fff;border-color:var(--ink)}.btn-primary:hover{background:#333128}
+.btn-danger{background:var(--red);color:#fff;border-color:var(--red)}.btn-danger:hover{background:#a52d22}
+.btn-ghost{background:transparent;color:var(--ink2);border-color:var(--border2)}.btn-ghost:hover{background:var(--bg2);color:var(--ink);border-color:var(--border2)}
+.btn-success{background:var(--green);color:#fff;border-color:var(--green)}.btn-success:hover{background:#155c32}
+.btn-outline-red{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}.btn-outline-red:hover{background:#f8d8d6}
+.btn-sm{padding:5px 11px;font-size:11px}
+.btn-xs{padding:3px 8px;font-size:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── CONTENT ── */
+.content{padding:20px 24px;flex:1}
+.panel{display:none}.panel.active{display:block}
+
+/* ── METRICS GRID ── */
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+.metric{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:14px 16px;box-shadow:var(--shadow)}
+.metric-l{font-size:9px;color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;font-family:var(--mono);margin-bottom:6px}
+.metric-v{font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-.03em;line-height:1}
+.metric-v.red{color:var(--red)}.metric-v.green{color:var(--green)}.metric-v.blue{color:var(--blue)}.metric-v.amber{color:var(--amber)}
+.metric-s{font-size:10px;color:var(--ink3);margin-top:4px}
+
+/* ── FILTER BAR ── */
+.fbar{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:11px 14px;margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow)}
+.fbar input,.fbar select{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);color:var(--ink);font-size:11px;padding:6px 10px;font-family:var(--sans);outline:none;transition:border-color .12s}
+.fbar input{flex:1;min-width:200px}.fbar input::placeholder{color:var(--ink3)}
+.fbar input:focus,.fbar select:focus{border-color:var(--blue);background:var(--surface)}
+
+/* ── TABLE ── */
+.tbl-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow)}
+.tbl-hd{padding:12px 16px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+.tbl-ht{font-size:12px;font-weight:600;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead th{padding:8px 12px;text-align:left;font-size:9px;font-family:var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;border-bottom:1.5px solid var(--border);background:var(--surface2);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:var(--ink)}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--ink);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg2)}
+.td-mono{font-family:var(--mono);font-size:10px}
+.td-price{font-family:var(--mono);font-weight:600;color:var(--green)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:9px;font-weight:600;font-family:var(--mono);white-space:nowrap;border:1px solid transparent;letter-spacing:.02em}
+.b-red{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
+.b-green{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.b-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.b-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.b-purple{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-bd)}
+.b-gray{background:var(--bg2);color:var(--ink2);border-color:var(--border2)}
+.b-ink{background:var(--ink);color:#fff}
+
+/* ── DELTA PILL ── */
+.dp{display:inline-flex;align-items:center;gap:2px;font-size:10px;font-family:var(--mono);font-weight:600;padding:2px 6px;border-radius:4px}
+.dp-up{background:var(--red-bg);color:var(--red)}
+.dp-dn{background:var(--green-bg);color:var(--green)}
+.dp-new{background:var(--blue-bg);color:var(--blue)}
+.dp-same{background:var(--bg2);color:var(--ink3)}
+
+/* ── PAGER ── */
+.pager{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--border);background:var(--surface2)}
+.pg-info{font-size:10px;color:var(--ink3);font-family:var(--mono)}
+
+/* ── UPLOAD ZONE ── */
+.upload-wrap{border:2px dashed var(--border2);border-radius:var(--rxl);background:var(--surface);padding:48px 32px;text-align:center;transition:all .2s;cursor:pointer;position:relative}
+.upload-wrap:hover,.upload-wrap.drag{border-color:var(--blue);background:var(--blue-bg)}
+.upload-wrap input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;z-index:1}
+.uz-icon{width:52px;height:52px;margin:0 auto 16px;background:var(--blue-bg);border-radius:14px;display:flex;align-items:center;justify-content:center;border:2px solid var(--blue-bd)}
+.uz-icon svg{width:24px;height:24px;stroke:var(--blue)}
+.uz-h{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin-bottom:6px}
+.uz-s{font-size:12px;color:var(--ink3)}
+.uz-btn{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;margin-top:18px;background:var(--ink);color:#fff;border:none;border-radius:var(--r);padding:10px 22px;font-size:13px;font-family:var(--sans);font-weight:600;cursor:pointer;transition:all .12s}
+.uz-btn:hover{background:#333128}
+.uz-meta{font-size:10px;color:var(--ink3);margin-top:10px;font-family:var(--mono)}
+
+/* ── PARSE STEPS ── */
+.parse-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:24px;margin-bottom:14px;box-shadow:var(--shadow)}
+.psteps{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.pstep{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink2)}
+.sdot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;font-family:var(--mono);font-weight:600;border:1.5px solid var(--border2);color:var(--ink3)}
+.sdot.act{background:var(--blue);border-color:var(--blue);color:#fff;animation:spin-pulse 1s infinite}
+.sdot.done{background:var(--green);border-color:var(--green);color:#fff}
+@keyframes spin-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+/* ── PO HEADER CARD ── */
+.po-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.po-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.po-title{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.po-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.po-f{background:var(--surface2);border-radius:var(--r);padding:10px 12px;border:1px solid var(--border)}
+.po-fl{font-size:9px;font-family:var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.po-fv{font-size:12px;font-weight:500;color:var(--ink)}
+
+/* ── CONFIRM BAR ── */
+.confirm-bar{background:var(--green-bg);border:1.5px solid var(--green-bd);border-radius:var(--rl);padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cb-msg{font-size:14px;font-weight:600;color:var(--green);letter-spacing:-.01em}
+.cb-sub{font-size:10px;color:var(--ink3);margin-top:2px;font-family:var(--mono)}
+
+/* ── TREND ── */
+.trend-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.trend-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.ts-b{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px}
+.ts-l{font-size:9px;color:var(--ink3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.ts-v{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.ts-v.up{color:var(--red)}.ts-v.dn{color:var(--green)}
+.chart-h{position:relative;height:200px}
+
+/* ── NORMALIZE ── */
+.norm-item{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.norm-std{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);color:var(--ink);font-size:12px;padding:7px 11px;font-family:var(--sans);width:100%;outline:none;transition:border-color .12s}
+.norm-std:focus{border-color:var(--blue)}
+.norm-vlist{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.nv{font-size:9px;background:var(--bg2);border:1px solid var(--border2);color:var(--ink2);padding:2px 7px;border-radius:3px;font-family:var(--mono)}
+.sim-b{height:3px;background:var(--border2);border-radius:2px;overflow:hidden;margin-top:5px}
+.sim-f{height:100%;background:var(--green);border-radius:2px}
+
+/* ── UNIT TAGS ── */
+.utags{display:flex;flex-wrap:wrap;gap:5px;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:6px 8px;min-height:36px;cursor:text;transition:border-color .12s}
+.utags:focus-within{border-color:var(--blue);background:var(--surface)}
+.utag{display:inline-flex;align-items:center;gap:3px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);border-radius:3px;font-size:9px;padding:2px 6px;font-family:var(--mono);font-weight:600}
+.utag .rm{cursor:pointer;opacity:.5;margin-left:1px}.utag .rm:hover{opacity:1}
+.utags input{background:none;border:none;outline:none;color:var(--ink);font-size:11px;flex:1;min-width:100px;font-family:var(--sans)}
+
+/* ── FORM ── */
+.fg{margin-bottom:12px}
+.fl{font-size:10px;font-family:var(--mono);color:var(--ink2);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:4px;font-weight:500}
+.fc{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);color:var(--ink);font-size:13px;padding:8px 11px;font-family:var(--sans);outline:none;transition:all .12s}
+.fc:focus{border-color:var(--blue);background:var(--surface);box-shadow:0 0 0 3px rgba(28,64,128,.08)}
+.fc::placeholder{color:var(--ink3)}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* ── OVERLAY ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(28,26,23,.55);z-index:200;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)}
+.overlay.show{display:flex}
+.modal{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rxl);padding:24px;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-title{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin-bottom:3px}
+.modal-sub{font-size:11px;color:var(--ink3);font-family:var(--mono);margin-bottom:18px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1.5px solid var(--border)}
+
+/* ── API KEY SETUP ── */
+.api-setup{background:var(--surface);border:1.5px solid var(--amber-bd);border-radius:var(--rl);padding:20px;margin-bottom:20px;box-shadow:var(--shadow)}
+.api-setup.connected{border-color:var(--green-bd);background:var(--green-bg)}
+.api-pill{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono);font-weight:500;padding:2px 8px;border-radius:999px;border:1px solid}
+.api-pill.ok{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.api-pill.warn{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.api-dot{width:5px;height:5px;border-radius:50%;background:currentColor;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── HISTORY ── */
+.hi{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);transition:border-color .12s}
+.hi:hover{border-color:var(--border2)}
+.hi-icon{width:38px;height:38px;border-radius:var(--r);background:var(--blue-bg);border:1.5px solid var(--blue-bd);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px}
+.hi-main{flex:1;min-width:0}
+.hi-t{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.hi-s{font-size:10px;color:var(--ink3);font-family:var(--mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi-r{text-align:right;flex-shrink:0}
+.hi-n{font-size:18px;font-weight:700;color:var(--blue);letter-spacing:-.02em}
+.hi-d{font-size:9px;color:var(--ink3);font-family:var(--mono)}
+
+/* ── DIVIDER ── */
+.divider{height:1.5px;background:var(--border);margin:16px 0}
+.sec-t{font-size:10px;font-family:var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;font-weight:500}
+.empty{text-align:center;padding:48px;color:var(--ink3);font-size:13px}
+.empty svg{width:40px;height:40px;margin:0 auto 12px;display:block;stroke:var(--ink3);opacity:.4}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--ink);color:#fff;border-radius:var(--rl);padding:10px 16px;font-size:12px;font-family:var(--sans);display:flex;align-items:center;gap:8px;pointer-events:auto;transform:translateX(120%);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);max-width:320px;box-shadow:var(--shadow-lg)}
+.toast.show{transform:translateX(0);opacity:1}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+.toast.warn{background:var(--amber)}
+
+/* ── MISC ── */
+.info-box{background:var(--blue-bg);border:1.5px solid var(--blue-bd);border-radius:var(--rl);padding:14px 16px;margin-bottom:16px;font-size:12px;color:var(--blue);line-height:1.6}
+.warn-box{background:var(--amber-bg);border:1.5px solid var(--amber-bd);border-radius:var(--rl);padding:14px 16px;margin-bottom:16px;font-size:12px;color:var(--amber);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sb-top">
+    <div class="sb-wordmark">
+      <div class="sb-logo-box">JPC</div>
+      <div class="sb-brand">Procurement</div>
+    </div>
+    <div class="sb-sub">PRICE MONITORING SYSTEM</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Input Data</div>
+    <button class="nav-btn" id="nb-upload" onclick="nav('upload')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload PO PDF
+    </button>
+    <button class="nav-btn" id="nb-manual" onclick="nav('manual')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Input Manual
+    </button>
+    <div class="sb-section">Monitor</div>
+    <button class="nav-btn active" id="nb-db" onclick="nav('db')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      Database & Harga
+      <span class="nav-badge" id="nb-db-cnt">0</span>
+    </button>
+    <button class="nav-btn" id="nb-trend" onclick="nav('trend')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Trend Harga
+    </button>
+    <button class="nav-btn" id="nb-norm" onclick="nav('norm')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Normalisasi Nama
+      <span class="nav-badge" id="nb-norm-cnt">0</span>
+    </button>
+    <button class="nav-btn" id="nb-hist" onclick="nav('hist')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Riwayat PO
+    </button>
+    <div class="sb-section">Pengaturan</div>
+    <button class="nav-btn" id="nb-settings" onclick="nav('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      API Key & Pengaturan
+    </button>
+  </nav>
+  <div class="sb-footer">
+    <div class="sf-row"><span>Total Item</span><span class="sf-val" id="sf1">0</span></div>
+    <div class="sf-row"><span>PO Diproses</span><span class="sf-val" id="sf2">0</span></div>
+    <div class="sf-row"><span>Harga Naik ↑</span><span class="sf-val red" id="sf3">0</span></div>
+    <div class="sf-row"><span>Harga Turun ↓</span><span class="sf-val green" id="sf4">0</span></div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+<!-- ── PANEL: DATABASE ── -->
+<div id="panel-db" class="panel active">
+  <div class="topbar">
+    <div class="tb-l"><div class="tb-title">Database Barang & Monitoring Harga</div><div class="tb-sub" id="db-sub">Loading...</div></div>
+    <div class="btns">
+      <button class="btn btn-ghost btn-sm" onclick="nav('norm')">⚡ Normalisasi</button>
+      <button class="btn btn-primary btn-sm" onclick="nav('upload')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        Upload PO
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">↓ CSV</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="metrics">
+      <div class="metric"><div class="metric-l">Total Item</div><div class="metric-v blue" id="m1">0</div><div class="metric-s">semua transaksi</div></div>
+      <div class="metric"><div class="metric-l">Harga Naik ↑</div><div class="metric-v red" id="m2">0</div><div class="metric-s">vs transaksi lama</div></div>
+      <div class="metric"><div class="metric-l">Harga Turun ↓</div><div class="metric-v green" id="m3">0</div><div class="metric-s">vs transaksi lama</div></div>
+      <div class="metric"><div class="metric-l">Item Baru</div><div class="metric-v" id="m4">0</div><div class="metric-s">belum ada history</div></div>
+      <div class="metric"><div class="metric-l">Avg Kenaikan</div><div class="metric-v amber" id="m5">–</div><div class="metric-s">rata-rata % naik</div></div>
+    </div>
+    <div class="fbar">
+      <input type="text" id="dbQ" placeholder="🔍  Cari nama barang, supplier, no PO, kode item..." oninput="renderDB()">
+      <select id="dbCat" onchange="renderDB()">
+        <option value="">Semua Kategori</option>
+        <option>BBM / Fuel</option><option>Bearing</option><option>Belt & Conveyor</option>
+        <option>Mesin & Motor</option><option>Fastener</option><option>Material Besi</option>
+        <option>Material Bangunan</option><option>Pelumas / Oli</option><option>Filter & Seal</option>
+        <option>Pipa & Selang</option><option>Transport & Sewa</option><option>Lainnya</option>
+      </select>
+      <select id="dbProj" onchange="renderDB()">
+        <option value="">Semua Proyek</option>
+        <option>PT MTK OM</option><option>PT ABC OM</option><option>PT EST OM</option>
+        <option>MTK-INVES</option><option>PT PLN BBI OM</option><option>KPC O&M</option>
+      </select>
+      <select id="dbDelta" onchange="renderDB()">
+        <option value="">Semua Status</option>
+        <option value="up">↑ Harga Naik</option>
+        <option value="dn">↓ Harga Turun</option>
+        <option value="new">★ Item Baru</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="resetF()">✕</button>
+    </div>
+    <div class="tbl-card">
+      <div class="tbl-hd"><span class="tbl-ht" id="dbCnt">–</span><span style="font-size:10px;color:var(--ink3);font-family:var(--mono)">klik ↗ untuk lihat trend item</span></div>
+      <table>
+        <thead><tr>
+          <th onclick="srt('code')">KODE</th><th onclick="srt('stdName')">NAMA STANDAR ↕</th>
+          <th onclick="srt('category')">KATEGORI</th><th onclick="srt('unitPrice')">HARGA TERAKHIR ↕</th>
+          <th>HARGA SEBELUMNYA</th><th onclick="srt('deltaNum')">DELTA ↕</th>
+          <th onclick="srt('qty')">QTY ↕</th><th>SAT</th>
+          <th onclick="srt('tglPO')">TGL PO ↕</th><th>NO PO</th>
+          <th>SUPPLIER</th><th>UNIT ALOKASI</th><th>PROYEK</th><th></th>
+        </tr></thead>
+        <tbody id="dbBody"></tbody>
+      </table>
+      <div class="pager">
+        <button class="btn btn-ghost btn-xs" id="dbPrv" onclick="dbPg--;renderDB()">← Prev</button>
+        <span class="pg-info" id="dbPgI">–</span>
+        <button class="btn btn-ghost btn-xs" id="dbNxt" onclick="dbPg++;renderDB()">Next →</button>
+        <span style="flex:1"></span>
+        <span class="pg-info" id="dbTot">–</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PANEL: UPLOAD ── -->
+<div id="panel-upload" class="panel">
+  <div class="topbar">
+    <div class="tb-l"><div class="tb-title">Upload PO PDF</div><div class="tb-sub">AI membaca & mengekstrak semua item → compare harga lama → simpan ke database</div></div>
+    <div class="btns"><span class="api-pill" id="apiStatusPill"><span class="api-dot"></span>Cek status API...</span></div>
+  </div>
+  <div class="content">
+    <div id="up1">
+      <!-- API KEY WARNING -->
+      <div id="apiWarnBox" class="warn-box" style="display:none">
+        ⚠️ <strong>API Key belum diset.</strong> Tanpa API key, sistem akan menggunakan data demo. <button onclick="nav('settings')" style="background:none;border:none;color:var(--amber);font-weight:600;cursor:pointer;text-decoration:underline">Set API Key →</button>
+      </div>
+      <div class="upload-wrap" id="dropZone"
+        ondragover="event.preventDefault();this.classList.add('drag')"
+        ondragleave="this.classList.remove('drag')"
+        ondrop="handleDrop(event)">
+        <input type="file" accept=".pdf,application/pdf" id="pdfIn" onchange="handleFile(this.files[0])">
+        <div class="uz-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><polyline points="9 15 12 12 15 15"/></svg></div>
+        <div class="uz-h">Drop file PDF PO di sini</div>
+        <div class="uz-s">Drag & drop atau klik tombol di bawah</div>
+        <button class="uz-btn" onclick="event.stopPropagation();document.getElementById('pdfIn').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Pilih File PDF
+        </button>
+        <div class="uz-meta">Format: PDF · Maks. 20MB · JPC Purchase Order</div>
+      </div>
+      <div style="text-align:center;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:12px">
+        <span style="font-size:11px;color:var(--ink3)">atau</span>
+        <button class="btn btn-ghost" onclick="loadDemo()">🎯 Coba Demo PO 0295/26 — Bangun Perkasa (11 item)</button>
+      </div>
+      <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:16px;margin-top:16px;box-shadow:var(--shadow)">
+        <div class="sec-t">Format PO yang dikenali sistem</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;color:var(--ink2)">
+          <div>✅ PT Jakarta Prima Cranes PO</div><div>✅ Order No: 2026/XXX-L-XXXX</div>
+          <div>✅ Tabel: No, Description, Qty, Unit Price</div><div>✅ MHB / JB/IOM reference</div>
+          <div>✅ Header: Supplier, TOP, TOD, Alokasi</div><div>✅ Multi-halaman PDF</div>
+        </div>
+      </div>
+    </div>
+    <div id="up2" style="display:none">
+      <div class="parse-card">
+        <div style="font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em">Memproses PDF dengan Claude AI</div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:2px;font-family:var(--mono)" id="parseFileName">–</div>
+        <div class="psteps">
+          <div class="pstep"><div class="sdot" id="sd1">1</div><span id="sl1">Membaca teks dari PDF</span></div>
+          <div class="pstep"><div class="sdot" id="sd2">2</div><span id="sl2">AI menganalisis struktur PO</span></div>
+          <div class="pstep"><div class="sdot" id="sd3">3</div><span id="sl3">Mengekstrak header & semua item</span></div>
+          <div class="pstep"><div class="sdot" id="sd4">4</div><span id="sl4">Mencocokkan harga dengan database lama</span></div>
+          <div class="pstep"><div class="sdot" id="sd5">5</div><span id="sl5">Menyiapkan tabel review & konfirmasi</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="up3" style="display:none">
+      <div class="confirm-bar">
+        <div><div class="cb-msg" id="revTitle">–</div><div class="cb-sub" id="revSub">–</div></div>
+        <div class="btns">
+          <button class="btn btn-ghost btn-sm" onclick="resetUp()">✕ Batal</button>
+          <button class="btn btn-success" onclick="doSave()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg>
+            Simpan <span id="saveCnt">0</span> Item ke Database
+          </button>
+        </div>
+      </div>
+      <div class="po-card">
+        <div class="po-title-row"><div class="po-title">PURCHASE ORDER</div><span class="badge b-ink" id="revPONo">–</span></div>
+        <div class="po-grid" id="poGrid"></div>
+      </div>
+      <div class="tbl-card">
+        <div class="tbl-hd">
+          <span class="tbl-ht" id="revCnt">–</span>
+          <div class="btns">
+            <button class="btn btn-ghost btn-xs" onclick="togAll(true)">☑ Pilih Semua</button>
+            <button class="btn btn-ghost btn-xs" onclick="togAll(false)">☐ Batalkan</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr>
+            <th style="width:32px">✓</th><th>NO</th><th>NAMA BARANG (PDF)</th>
+            <th>NAMA STANDAR (DB)</th><th>STATUS</th>
+            <th>QTY</th><th>SAT</th>
+            <th>HARGA BARU</th><th>HARGA LAMA</th><th>DELTA</th><th>TOTAL</th>
+            <th>UNIT ALOKASI</th>
+          </tr></thead>
+          <tbody id="revBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PANEL: MANUAL ── -->
+<div id="panel-manual" class="panel">
+  <div class="topbar">
+    <div class="tb-l"><div class="tb-title">Input Barang Manual</div><div class="tb-sub">Tambah item atau entry harga baru</div></div>
+    <div class="btns"><button class="btn btn-ghost btn-sm" onclick="nav('db')">← Kembali</button></div>
+  </div>
+  <div class="content"><div style="max-width:620px">
+    <div class="sec-t">Informasi Barang</div>
+    <div class="fg">
+      <label class="fl">Nama Barang Raw (dari PO / Invoice)</label>
+      <input class="fc" id="mn_raw" placeholder="Contoh: Bearing 23036 CCK/33 FAG" oninput="suggestName()">
+    </div>
+    <div class="fg">
+      <label class="fl">Nama Standar <span style="font-size:9px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);padding:1px 6px;border-radius:999px;font-family:var(--mono);margin-left:4px">AI SARAN</span></label>
+      <input class="fc" id="mn_std" placeholder="Otomatis terisi berdasarkan nama raw...">
+      <div id="mnSug" style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px"></div>
+    </div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Kode Item</label><input class="fc" id="mn_code" placeholder="Auto: ITEM-XXXX"></div>
+      <div class="fg"><label class="fl">Kategori</label>
+        <select class="fc" id="mn_cat">
+          <option>BBM / Fuel</option><option>Bearing</option><option>Belt & Conveyor</option>
+          <option>Mesin & Motor</option><option>Fastener</option><option>Material Besi</option>
+          <option>Material Bangunan</option><option>Pelumas / Oli</option><option>Filter & Seal</option>
+          <option>Pipa & Selang</option><option>Transport & Sewa</option><option>Lainnya</option>
+        </select>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-t">Harga & Spesifikasi</div>
+    <div class="fg3">
+      <div class="fg"><label class="fl">Harga Satuan (Rp)</label><input type="number" class="fc" id="mn_price" placeholder="0"></div>
+      <div class="fg"><label class="fl">Qty</label><input type="number" class="fc" id="mn_qty" placeholder="0"></div>
+      <div class="fg"><label class="fl">Satuan</label>
+        <select class="fc" id="mn_um"><option>Pcs</option><option>Ea</option><option>Set</option><option>Lot</option><option>Liter</option><option>Kg</option><option>Meter</option><option>Drum</option><option>Lembar</option><option>Batang</option><option>Btg</option><option>Unit</option></select>
+      </div>
+    </div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Tanggal PO</label><input type="date" class="fc" id="mn_tgl"></div>
+      <div class="fg"><label class="fl">No. PO</label><input class="fc" id="mn_nopo" placeholder="2026/BPN-L-0295"></div>
+    </div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Proyek</label>
+        <select class="fc" id="mn_proj">
+          <option>PT MTK OM</option><option>PT ABC OM</option><option>PT EST OM</option>
+          <option>MTK-INVES</option><option>PT PLN BBI OM</option><option>KPC O&M</option><option>MIFA-INVES 2026</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Supplier</label><input class="fc" id="mn_sup" placeholder="Nama supplier"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-t">Unit Alokasi Alat Berat</div>
+    <div class="fg">
+      <div class="utags" id="mnUTags" onclick="document.getElementById('mnUIn').focus()">
+        <input id="mnUIn" placeholder="Ketik kode unit lalu Enter... (PC200-001, DT-001)" onkeydown="utKey(event,'mn')">
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px" id="mnUSug"></div>
+    </div>
+    <div class="fg"><label class="fl">Keterangan</label><textarea class="fc" id="mn_note" rows="2" style="resize:vertical" placeholder="Catatan tambahan..."></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-primary" onclick="saveManual()">💾 Simpan Item</button>
+      <button class="btn btn-ghost" onclick="clearManual()">✕ Bersihkan</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- ── PANEL: TREND ── -->
+<div id="panel-trend" class="panel">
+  <div class="topbar">
+    <div class="tb-l"><div class="tb-title">Trend Harga Per Item</div><div class="tb-sub">Analisis perubahan harga & qty dari waktu ke waktu</div></div>
+    <div class="btns">
+      <select id="trendSel" class="btn btn-ghost" style="min-width:240px;font-size:11px;cursor:pointer" onchange="renderTrend()">
+        <option value="">── Pilih Item ──</option>
+      </select>
+    </div>
+  </div>
+  <div class="content" id="trendContent">
+    <div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Pilih item dari dropdown untuk melihat trend harga</div>
+  </div>
+</div>
+
+<!-- ── PANEL: NORMALIZE ── -->
+<div id="panel-norm" class="panel">
+  <div class="topbar">
+    <div class="tb-l"><div class="tb-title">Normalisasi Nama Barang</div><div class="tb-sub">Grouping nama mirip → 1 nama standar · duplikasi otomatis terdeteksi</div></div>
+    <div class="btns">
+      <span style="font-size:10px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);padding:2px 9px;border-radius:999px;font-family:var(--mono)">AI Grouping Aktif</span>
+      <button class="btn btn-success btn-sm" onclick="approveAll()">✓ Approve Semua</button>
+    </div>
+  </div>
+  <div class="content" id="normContent"></div>
+</div>
+
+<!-- ── PANEL: HISTORY ── -->
+<div id="panel-hist" class="panel">
+  <div class="topbar">
+    <div class="tb-l"><div class="tb-title">Riwayat PO Diproses</div><div class="tb-sub">Semua PO yang sudah di-upload & disimpan ke database</div></div>
+  </div>
+  <div class="content" id="histContent"></div>
+</div>
+
+<!-- ── PANEL: SETTINGS ── -->
+<div id="panel-settings" class="panel">
+  <div class="topbar">
+    <div class="tb-l"><div class="tb-title">Pengaturan & API Key</div><div class="tb-sub">Konfigurasi Anthropic API untuk PDF parsing otomatis</div></div>
+  </div>
+  <div class="content"><div style="max-width:580px">
+    <div class="info-box">
+      <strong>Cara mendapatkan API Key:</strong><br>
+      1. Buka <a href="https://console.anthropic.com" target="_blank" style="color:var(--blue)">console.anthropic.com</a> → daftar/login<br>
+      2. Klik <strong>API Keys</strong> → <strong>Create Key</strong><br>
+      3. Copy key yang dimulai dengan <code style="font-family:var(--mono);font-size:10px">sk-ant-...</code><br>
+      4. Paste di kolom di bawah → klik Simpan
+    </div>
+    <div class="fg">
+      <label class="fl">Anthropic API Key</label>
+      <div style="display:flex;gap:8px">
+        <input class="fc" id="apiKeyInput" type="password" placeholder="sk-ant-api03-..." style="font-family:var(--mono);flex:1">
+        <button class="btn btn-primary" onclick="saveApiKey()">Simpan</button>
+        <button class="btn btn-ghost" onclick="toggleShowKey()">👁</button>
+      </div>
+      <div style="font-size:10px;color:var(--ink3);margin-top:5px;font-family:var(--mono)">API key disimpan di localStorage browser Anda saja. Tidak dikirim ke server manapun selain Anthropic.</div>
+    </div>
+    <div id="apiStatusBox" style="margin-top:10px;padding:12px 14px;border-radius:var(--r);font-size:12px;display:none"></div>
+    <div class="divider"></div>
+    <div class="sec-t">Pengaturan Perusahaan</div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Nama Perusahaan</label><input class="fc" id="cfg_company" placeholder="PT Jakarta Prima Cranes" value="PT Jakarta Prima Cranes"></div>
+      <div class="fg"><label class="fl">Kode Perusahaan</label><input class="fc" id="cfg_code" placeholder="JPC" value="JPC"></div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="saveConfig()">Simpan Pengaturan</button>
+    <div class="divider"></div>
+    <div class="sec-t">Data Management</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="exportJSON()">↓ Export Database (JSON)</button>
+      <button class="btn btn-ghost btn-sm" onclick="importJSON()">↑ Import Database (JSON)</button>
+      <button class="btn btn-outline-red btn-sm" onclick="clearDB()">🗑 Reset Database</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="doImport(this)">
+    <div class="divider"></div>
+    <div class="sec-t">Tentang Aplikasi</div>
+    <div style="font-size:11px;color:var(--ink3);line-height:1.8;font-family:var(--mono)">
+      JPC Procurement Price System v2.0<br>
+      Dibuat untuk PT Jakarta Prima Cranes<br>
+      PDF Parser: Claude claude-sonnet-4-20250514 (Anthropic)<br>
+      Data disimpan di localStorage browser — tidak memerlukan server
+    </div>
+  </div></div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAL: UNIT ALOKASI -->
+<div class="overlay" id="unitOv">
+  <div class="modal">
+    <div class="modal-title">Unit Alokasi Alat Berat</div>
+    <div class="modal-sub" id="unitOvSub">–</div>
+    <div class="fg">
+      <label class="fl">Kode Unit</label>
+      <div class="utags" id="ovUTags" onclick="document.getElementById('ovUIn').focus()">
+        <input id="ovUIn" placeholder="Ketik kode unit lalu Enter..." onkeydown="utKey(event,'ov')">
+      </div>
+    </div>
+    <div style="margin-top:8px">
+      <div class="fl" style="margin-bottom:5px">Shortcut Unit Umum</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px" id="ovUSug"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeUnitOv()">Batal</button>
+      <button class="btn btn-success btn-sm" onclick="saveUnitOv()">✓ Simpan Unit</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA STORE
+// ══════════════════════════════════════════════
+let DB = [];
+let UNITS = [
+  {code:'PC200-001',name:'Excavator Komatsu PC200-8 Unit 1',type:'Excavator',project:'PT MTK OM'},
+  {code:'PC200-002',name:'Excavator Komatsu PC200-8 Unit 2',type:'Excavator',project:'PT ABC OM'},
+  {code:'PC300-001',name:'Excavator Komatsu PC300-7 Unit 1',type:'Excavator',project:'PT ABC OM'},
+  {code:'DT-001',name:'Dump Truck HD785 Unit 1',type:'Dump Truck',project:'PT MTK OM'},
+  {code:'DT-002',name:'Dump Truck HD785 Unit 2',type:'Dump Truck',project:'PT MTK OM'},
+  {code:'DT-003',name:'Dump Truck HD785 Unit 3',type:'Dump Truck',project:'PT MTK OM'},
+  {code:'WL-001',name:'Wheel Loader WA380 Unit 1',type:'Wheel Loader',project:'PT MTK OM'},
+  {code:'CONV-001',name:'Conveyor Belt BC-01 Crushing',type:'Conveyor',project:'PT MTK OM'},
+  {code:'CONV-002',name:'Conveyor Belt BC-02 Transfer',type:'Conveyor',project:'PT MTK OM'},
+  {code:'PUMP-001',name:'Pompa Air Sentrifugal P-01',type:'Pompa',project:'PT EST OM'},
+  {code:'FABR-GENERAL',name:'Fabrikasi / Workshop Umum',type:'Lainnya',project:'General'},
+];
+let NORM_GROUPS = [
+  {std:'BBM Solar Industri B35/B40',variants:['Fuel Bio Solar B35','Fuel Bio Solar - B40','HSD Solar Industri','BBM Fuel Solar HSD','BBM ( Fuel Solar ) B35/B40'],count:210,category:'BBM / Fuel',sim:95,ok:false},
+  {std:'Bearing 23036 CCK/W33 FAG',variants:['Bearing 23036 CCK/33 FAG','Bearing 23036 CCK/33 "FAG"'],count:6,category:'Bearing',sim:92,ok:false},
+  {std:'Grease Shell Gadus S2 V220 18Kg',variants:['Grease Gadus S2 V220 18Kg','Grease Gadus S2 V220','Grease Gadus S2-V220 18Kg/drum'],count:12,category:'Pelumas / Oli',sim:89,ok:false},
+  {std:'Filter Udara Donaldson P181050',variants:['Filter Udara Donaldson P181050','Air Filter Donaldson P181050','Filter Air Donaldson PN P181050'],count:9,category:'Filter & Seal',sim:93,ok:false},
+  {std:'Transport Charge 0-50km',variants:['Transport Charge 0-50 km','Transport Charge (0 - 50 km)','Transport Charge 0 - 50km'],count:11,category:'Transport & Sewa',sim:96,ok:false},
+  {std:'Pipa SCH40 4" API 5L',variants:['Pipe SCH40 4 inch API 5L',"Pipe SCH40 4'' API 5L",'Pipa 4 Inch SCH40 API 5L'],count:5,category:'Pipa & Selang',sim:90,ok:false},
+];
+let PO_HIST = [];
+let dbPg=1; const DB_PG=15;
+let dbSort={k:null,d:1};
+let curParsed=null;
+let ovUBuf=[],mnUBuf=[],ovCtx=null;
+let tCharts={};
+let API_KEY='';
+
+// ══ INIT ══
+function init(){
+  // Load from localStorage
+  try{
+    const saved=localStorage.getItem('jpc_db');
+    if(saved) DB=JSON.parse(saved);
+    const savedH=localStorage.getItem('jpc_hist');
+    if(savedH) PO_HIST=JSON.parse(savedH);
+    const savedU=localStorage.getItem('jpc_units');
+    if(savedU) UNITS=JSON.parse(savedU);
+    API_KEY=localStorage.getItem('jpc_apikey')||'';
+    try{if(API_KEY && document.getElementById('apiKeyInput')) document.getElementById('apiKeyInput').value=API_KEY;}catch(e){}
+  }catch(e){console.warn('Load error:',e);}
+
+  // Seed with sample data if empty
+  if(DB.length===0) DB=seedData();
+
+  renderDB();
+  updateSidebar();
+  updateApiStatus();
+  document.getElementById('mn_tgl').value=new Date().toISOString().slice(0,10);
+  populateMnUSug();
+}
+
+function seedData(){
+  return [
+    {id:1,code:'ITEM-0001',stdName:'BBM Solar Industri B35/B40',rawName:'BBM Fuel Solar B40',category:'BBM / Fuel',unitPrice:14150,prevPrice:13542,qty:30000,um:'Liter',tglPO:'2026-01-05',noPO:'2026/MTK-L-0012',supplier:'Benuo Rimba Nusantara',units:['DT-001','DT-002'],project:'PT MTK OM',notes:''},
+    {id:2,code:'ITEM-0002',stdName:'BBM Solar Industri B35/B40',rawName:'BBM Fuel Solar B35/B40',category:'BBM / Fuel',unitPrice:13542,prevPrice:12710,qty:40000,um:'Liter',tglPO:'2025-08-04',noPO:'2025/MTK-L-0078',supplier:'Tirta Star Borneo',units:['DT-001','DT-002','DT-003'],project:'PT MTK OM',notes:''},
+    {id:3,code:'ITEM-0003',stdName:'Bearing 23036 CCK/W33 FAG',rawName:'Bearing 23036 CCK/33 FAG',category:'Bearing',unitPrice:19500000,prevPrice:18200000,qty:2,um:'Pcs',tglPO:'2025-04-10',noPO:'2025/MTK-L-0042',supplier:'Proteknik Mega Persada',units:['CONV-001'],project:'PT MTK OM',notes:''},
+    {id:4,code:'ITEM-0004',stdName:'Bearing UCT 212 SNR',rawName:'Bearing UCT-212 SNR',category:'Bearing',unitPrice:480000,prevPrice:450000,qty:8,um:'Pcs',tglPO:'2025-01-18',noPO:'2025/ABC-L-0005',supplier:'Dian Abadi Pratama',units:['CONV-002'],project:'PT ABC OM',notes:''},
+    {id:5,code:'ITEM-0005',stdName:'Conveyor Belt EP-1000/4 W1200mm',rawName:'Conveyor Belt EP 1000/4 W.1200mm',category:'Belt & Conveyor',unitPrice:4850000,prevPrice:4500000,qty:45,um:'Meter',tglPO:'2023-04-18',noPO:'2023/MTK-L-0022',supplier:'Reglin Rubber',units:['CONV-001'],project:'PT MTK OM',notes:''},
+    {id:6,code:'ITEM-0006',stdName:'Grease Shell Gadus S2 V220 18Kg',rawName:'Grease Gadus S2-V220 18Kg',category:'Pelumas / Oli',unitPrice:990000,prevPrice:960000,qty:6,um:'Drum',tglPO:'2025-03-15',noPO:'2025/MTK-L-0028',supplier:'Chrisnata Mandiri Engineering',units:['PC200-001'],project:'PT MTK OM',notes:''},
+    {id:7,code:'ITEM-0007',stdName:'Filter Udara Donaldson P181050',rawName:'Filter Air Donaldson PN P181050',category:'Filter & Seal',unitPrice:1590000,prevPrice:1480000,qty:4,um:'Pcs',tglPO:'2025-01-16',noPO:'2025/MTK-L-0008',supplier:'Radika Surya Parts',units:['PC200-001'],project:'PT MTK OM',notes:''},
+    {id:8,code:'ITEM-0008',stdName:'Plate SS400 t10mm x 1200x2400',rawName:'Plate SS400 10mm X 1200 x 2400',category:'Material Besi',unitPrice:2350000,prevPrice:2100000,qty:12,um:'Lembar',tglPO:'2023-10-05',noPO:'2023/MTK-L-0088',supplier:'Indo Logam Linggau',units:['FABR-GENERAL'],project:'PT MTK OM',notes:''},
+    {id:9,code:'ITEM-0009',stdName:'Oli Mesin Shell Rimula R4X 15W-40 209L',rawName:'Shell Rimula R4X 15W40 209L',category:'Pelumas / Oli',unitPrice:6450000,prevPrice:6100000,qty:3,um:'Drum',tglPO:'2025-02-28',noPO:'2025/ABC-L-0021',supplier:'Sefas Pelindotama',units:['PC300-001'],project:'PT ABC OM',notes:''},
+    {id:10,code:'ITEM-0010',stdName:'Baut Mur Hex Grade 8.8 M20x80',rawName:'Baut Mur Hex 8.8 M20x80 + Ring',category:'Fastener',unitPrice:42500,prevPrice:40000,qty:100,um:'Pcs',tglPO:'2024-04-10',noPO:'2024/MTK-L-0038',supplier:'Deiha Jaya Utama',units:['CONV-001'],project:'PT MTK OM',notes:''},
+    {id:11,code:'ITEM-0011',stdName:'Pipa SCH40 4" API 5L',rawName:"Pipe SCH40 4'' API 5L",category:'Pipa & Selang',unitPrice:1050000,prevPrice:920000,qty:20,um:'Batang',tglPO:'2024-09-14',noPO:'2024/PLN-L-0059',supplier:'Sinar Borneo Metalindo',units:[],project:'PT PLN BBI OM',notes:''},
+    {id:12,code:'ITEM-0012',stdName:'Gear Motor Siemens 37KW 247RPM',rawName:'Siemens Gear Motor 37KW 247RPM',category:'Mesin & Motor',unitPrice:109277000,prevPrice:null,qty:2,um:'Ea',tglPO:'2020-09-17',noPO:'2020/MTK-L-0001',supplier:'Proteknik Mega Persada',units:['CONV-001'],project:'PT MTK OM',notes:''},
+    {id:13,code:'ITEM-0013',stdName:'Transport Charge 0-50km',rawName:'Transport Charge 0 - 50km',category:'Transport & Sewa',unitPrice:3000000,prevPrice:2750000,qty:1,um:'Lot',tglPO:'2024-04-22',noPO:'2024/MIFA-L-0031',supplier:'Indah Yatama Cargo',units:[],project:'PT MTK OM',notes:''},
+  ];
+}
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+const fmtRp=v=>{if(v===null||v===undefined||isNaN(v))return'–';v=Number(v);if(v>=1e9)return'Rp '+(v/1e9).toFixed(2)+' M';if(v>=1e6)return'Rp '+(v/1e6).toFixed(1)+' jt';if(v>=1e3)return'Rp '+(v/1e3).toFixed(0)+'rb';return'Rp '+Math.round(v).toLocaleString('id-ID');};
+const fmtN=v=>v!=null?Number(v).toLocaleString('id-ID'):'–';
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+function nextId(){return DB.length?Math.max(...DB.map(i=>i.id))+1:1;}
+function nextCode(){return'ITEM-'+String(nextId()).padStart(4,'0');}
+function saveDB(){try{localStorage.setItem('jpc_db',JSON.stringify(DB));localStorage.setItem('jpc_hist',JSON.stringify(PO_HIST));localStorage.setItem('jpc_units',JSON.stringify(UNITS));}catch(e){console.warn(e);}}
+
+const catBadge=c=>({
+  'BBM / Fuel':'b-blue','Bearing':'b-green','Belt & Conveyor':'b-purple',
+  'Mesin & Motor':'b-amber','Fastener':'b-amber','Material Besi':'b-gray',
+  'Material Bangunan':'b-gray','Pelumas / Oli':'b-amber','Filter & Seal':'b-gray',
+  'Pipa & Selang':'b-purple','Transport & Sewa':'b-gray',
+}[c]||'b-gray');
+
+const projBadge=p=>({'PT MTK OM':'b-blue','PT ABC OM':'b-green','PT EST OM':'b-purple','MTK-INVES':'b-amber'}[p]||'b-gray');
+
+function toast(msg,type=''){
+  const w=document.getElementById('toastWrap');
+  const t=document.createElement('div');
+  t.className='toast'+(type?' '+type:'');
+  t.textContent=msg;
+  w.appendChild(t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400);},3500);
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function nav(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  const nb=document.getElementById('nb-'+name);
+  if(nb) nb.classList.add('active');
+  if(name==='db'){dbPg=1;renderDB();}
+  if(name==='trend') fillTrendSel();
+  if(name==='norm') renderNorm();
+  if(name==='hist') renderHist();
+  if(name==='upload') checkApiStatus();
+  if(name==='settings'){updateApiStatus();loadConfig();}
+  updateSidebar();
+}
+
+// ══════════════════════════════════════════════
+// DATABASE RENDER
+// ══════════════════════════════════════════════
+function renderDB(){
+  const q=document.getElementById('dbQ').value.toLowerCase();
+  const cat=document.getElementById('dbCat').value;
+  const proj=document.getElementById('dbProj').value;
+  const dSt=document.getElementById('dbDelta').value;
+  let f=DB.filter(r=>{
+    if(cat&&r.category!==cat)return false;
+    if(proj&&r.project!==proj)return false;
+    if(q&&![r.stdName,r.rawName,r.code,r.supplier,r.noPO].some(v=>String(v||'').toLowerCase().includes(q)))return false;
+    if(dSt){
+      const d=r.prevPrice!=null?r.unitPrice-r.prevPrice:null;
+      if(dSt==='up'&&!(d>0))return false;
+      if(dSt==='dn'&&!(d<0))return false;
+      if(dSt==='new'&&r.prevPrice!=null)return false;
+    }
+    return true;
+  });
+  if(dbSort.k){
+    f.sort((a,b)=>{
+      let va=dbSort.k==='deltaNum'?(a.prevPrice?((a.unitPrice-a.prevPrice)/a.prevPrice):null):a[dbSort.k];
+      let vb=dbSort.k==='deltaNum'?(b.prevPrice?((b.unitPrice-b.prevPrice)/b.prevPrice):null):b[dbSort.k];
+      va=va??-999;vb=vb??-999;
+      if(typeof va==='number')return(va-vb)*dbSort.d;
+      return String(va).localeCompare(String(vb))*dbSort.d;
+    });
+  }
+  const s=(dbPg-1)*DB_PG,e=Math.min(s+DB_PG,f.length);
+  const rows=f.slice(s,e);
+  document.getElementById('dbBody').innerHTML=rows.map(r=>{
+    const dn=r.prevPrice!=null?(r.unitPrice-r.prevPrice)/r.prevPrice*100:null;
+    const dEl=dn===null?'<span class="dp dp-new">★ Baru</span>':dn>0?`<span class="dp dp-up">↑${dn.toFixed(1)}%</span>`:dn<0?`<span class="dp dp-dn">↓${Math.abs(dn).toFixed(1)}%</span>`:'<span class="dp dp-same">=</span>';
+    return`<tr>
+      <td class="td-mono" style="color:var(--ink3)">${r.code}</td>
+      <td><div style="font-weight:600;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.stdName}">${r.stdName}</div>${r.rawName!==r.stdName?`<div style="font-size:9px;color:var(--ink3);margin-top:1px;font-family:var(--mono)">${r.rawName.slice(0,40)}${r.rawName.length>40?'…':''}</div>`:''}</td>
+      <td><span class="badge ${catBadge(r.category)}">${r.category}</span></td>
+      <td class="td-price">${fmtRp(r.unitPrice)}</td>
+      <td class="td-mono" style="color:var(--ink3)">${r.prevPrice!=null?fmtRp(r.prevPrice):'–'}</td>
+      <td>${dEl}</td>
+      <td class="td-mono">${fmtN(r.qty)}</td>
+      <td style="color:var(--ink3);font-size:10px">${r.um}</td>
+      <td class="td-mono" style="color:var(--ink3)">${r.tglPO}</td>
+      <td class="td-mono" style="color:var(--blue);font-size:9px">${r.noPO||'–'}</td>
+      <td style="max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:var(--ink3)">${r.supplier}</td>
+      <td>${(r.units||[]).map(u=>`<span class="badge b-blue" style="font-size:8px;margin:1px">${u}</span>`).join('')||`<span style="font-size:10px;color:var(--ink3)">–</span>`}</td>
+      <td><span class="badge ${projBadge(r.project)}" style="font-size:8px">${r.project}</span></td>
+      <td><div style="display:flex;gap:3px">
+        <button class="btn btn-ghost btn-xs" onclick="editPrice(${r.id})" title="Edit harga">✎</button>
+        <button class="btn btn-ghost btn-xs" onclick="goTrend('${r.stdName.replace(/'/g,"\\'")}',event)" title="Lihat trend">↗</button>
+        <button class="btn btn-ghost btn-xs" style="color:var(--red)" onclick="delItem(${r.id})" title="Hapus">✕</button>
+      </div></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="14" class="empty" style="padding:24px">Tidak ada item ditemukan</td></tr>';
+
+  document.getElementById('dbCnt').textContent=`${f.length.toLocaleString()} item`;
+  document.getElementById('db-sub').textContent=`${DB.length} item tersimpan · ${DB.filter(r=>r.prevPrice&&r.unitPrice>r.prevPrice).length} harga naik · ${DB.filter(r=>r.prevPrice&&r.unitPrice<r.prevPrice).length} harga turun`;
+  document.getElementById('dbPgI').textContent=`Hal ${dbPg}/${Math.ceil(f.length/DB_PG)||1}`;
+  document.getElementById('dbTot').textContent=`${f.length} dari ${DB.length} item`;
+  document.getElementById('dbPrv').disabled=dbPg<=1;
+  document.getElementById('dbNxt').disabled=dbPg>=Math.ceil(f.length/DB_PG);
+  // Metrics
+  document.getElementById('m1').textContent=DB.length;
+  document.getElementById('m2').textContent=DB.filter(r=>r.prevPrice&&r.unitPrice>r.prevPrice).length;
+  document.getElementById('m3').textContent=DB.filter(r=>r.prevPrice&&r.unitPrice<r.prevPrice).length;
+  document.getElementById('m4').textContent=DB.filter(r=>!r.prevPrice).length;
+  const ups=DB.filter(r=>r.prevPrice&&r.unitPrice>r.prevPrice).map(r=>(r.unitPrice-r.prevPrice)/r.prevPrice*100);
+  document.getElementById('m5').textContent=ups.length?(ups.reduce((a,b)=>a+b)/ups.length).toFixed(1)+'%':'–';
+  document.getElementById('nb-db-cnt').textContent=DB.length;
+  updateSidebar();
+}
+function srt(k){if(dbSort.k===k)dbSort.d*=-1;else{dbSort.k=k;dbSort.d=1;}dbPg=1;renderDB();}
+function resetF(){['dbQ'].forEach(id=>document.getElementById(id).value='');['dbCat','dbProj','dbDelta'].forEach(id=>document.getElementById(id).selectedIndex=0);dbPg=1;renderDB();}
+function editPrice(id){
+  const r=DB.find(i=>i.id===id);if(!r)return;
+  const np=prompt(`Edit harga:\n${r.stdName}\n\nHarga sekarang: ${fmtRp(r.unitPrice)}\n\nMasukkan harga baru (angka saja):`,r.unitPrice);
+  if(np===null)return;
+  const nv=parseFloat(String(np).replace(/[^\d.]/g,''));
+  if(isNaN(nv)||nv<0){toast('⚠ Harga tidak valid','warn');return;}
+  r.prevPrice=r.unitPrice;r.unitPrice=nv;saveDB();renderDB();
+  toast(`✓ Harga diupdate → ${fmtRp(nv)}`,'success');
+}
+function delItem(id){
+  if(!confirm('Hapus item ini dari database?'))return;
+  DB=DB.filter(i=>i.id!==id);saveDB();renderDB();toast('Item dihapus');
+}
+
+// ══════════════════════════════════════════════
+// UPLOAD & PARSE
+// ══════════════════════════════════════════════
+function handleDrop(e){
+  e.preventDefault();document.getElementById('dropZone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f&&(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')))handleFile(f);
+  else toast('⚠ Hanya file PDF yang diterima','warn');
+}
+function handleFile(f){
+  if(!f)return;
+  if(!f.name.toLowerCase().endsWith('.pdf')&&f.type!=='application/pdf'){toast('⚠ Hanya file PDF','warn');return;}
+  toast('📄 File diterima: '+f.name);
+  startParse(f);
+}
+
+async function startParse(file){
+  document.getElementById('up1').style.display='none';
+  document.getElementById('up2').style.display='block';
+  document.getElementById('up3').style.display='none';
+
+  const S=['sd1','sd2','sd3','sd4','sd5'], L=['sl1','sl2','sl3','sl4','sl5'];
+  S.forEach(s=>{ const el=document.getElementById(s); el.className='sdot'; el.textContent=s.slice(2); });
+  const step = async(i,lbl) => {
+    if(i>0){ const p=document.getElementById(S[i-1]); p.className='sdot done'; p.textContent='✓'; }
+    const c=document.getElementById(S[i]); c.className='sdot act'; c.textContent='…';
+    document.getElementById(L[i]).textContent=lbl; await delay(280);
+  };
+
+  await step(0, 'Membaca file PDF...');
+
+  // Baca PDF sebagai base64
+  let b64 = null;
+  const fname = file ? file.name : '–';
+  document.getElementById('parseFileName').textContent = fname;
+
+  if(file){
+    try{
+      b64 = await new Promise((res,rej)=>{
+        const r = new FileReader();
+        r.onload  = () => res(r.result.split(',')[1]);
+        r.onerror = () => rej(new Error('Gagal baca file'));
+        r.readAsDataURL(file);
+      });
+    }catch(e){ console.error(e); }
+  }
+
+  if(!b64){ toast('⚠ File tidak bisa dibaca','warn'); resetUp(); return; }
+
+  await step(1, 'Mencoba Claude AI API...');
+  await delay(200);
+
+  const keyToUse = API_KEY || localStorage.getItem('jpc_apikey') || '';
+  let parsed = null;
+
+  const prompt = `Kamu adalah parser Purchase Order PT Jakarta Prima Cranes (JPC).
+Baca PDF ini dan ekstrak data ke JSON berikut. Kembalikan HANYA JSON — tanpa teks lain, tanpa markdown:
+{"orderNo":"","date":"YYYY-MM-DD","supplier":"","jbIom":"","refPwr":"","allocation":"","top":"","tod":"","items":[{"no":1,"description":"","qty":0,"um":"","unitPrice":0,"amount":0}]}
+WAJIB: unitPrice & amount = angka murni tanpa titik pemisah (98.000→98000). Ambil SEMUA item semua halaman.`;
+
+  // Coba API dengan berbagai header combination untuk bypass CORS
+  if(b64 && keyToUse){
+    await step(2, 'Mengirim PDF ke Claude API...');
+    const endpoints = [
+      'https://api.anthropic.com/v1/messages',
+    ];
+    for(const url of endpoints){
+      try{
+        const controller = new AbortController();
+        const tid = setTimeout(()=>controller.abort(), 30000);
+        const res = await fetch(url, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': keyToUse,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true',
+          },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 4096,
+            messages: [{
+              role: 'user',
+              content: [
+                { type:'document', source:{ type:'base64', media_type:'application/pdf', data:b64 } },
+                { type:'text', text:prompt }
+              ]
+            }]
+          })
+        });
+        clearTimeout(tid);
+        if(!res.ok){
+          const err = await res.text();
+          // Parse error message
+          let errMsg = 'HTTP '+res.status;
+          try{ const ej=JSON.parse(err); errMsg=ej.error?.message||errMsg; }catch(e){}
+          throw new Error(errMsg);
+        }
+        const data = await res.json();
+        if(data.error) throw new Error(data.error.message||'API Error');
+        let raw = data.content.filter(c=>c.type==='text').map(c=>c.text).join('').trim();
+        raw = raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'').trim();
+        const si=raw.indexOf('{'), ei=raw.lastIndexOf('}');
+        if(si>=0&&ei>si) raw=raw.slice(si,ei+1);
+        parsed = JSON.parse(raw);
+        if(!Array.isArray(parsed.items)||parsed.items.length===0) throw new Error('Items kosong');
+        // Normalize numbers — handle Indonesian thousand separators
+        parsed.items = parsed.items.map(it=>({
+          ...it,
+          qty:       parseFloat(String(it.qty||0).replace(/\./g,'').replace(',','.')) || 0,
+          unitPrice: parseFloat(String(it.unitPrice||0).replace(/\./g,'').replace(',','.')) || 0,
+          amount:    parseFloat(String(it.amount||0).replace(/\./g,'').replace(',','.')) || 0,
+        }));
+        toast('✓ AI berhasil membaca '+parsed.items.length+' item dari '+fname,'success');
+        break; // berhasil, keluar loop
+      }catch(e){
+        console.warn('API attempt failed:', e.message);
+        // Cek apakah CORS error
+        if(e.name==='TypeError'||e.message.includes('fetch')||e.message.includes('Failed')||e.message.includes('CORS')||e.message.includes('NetworkError')){
+          // CORS blocked — switch ke mode manual paste
+          parsed = null;
+          showManualPasteMode(fname, b64, keyToUse);
+          return;
+        }
+        toast('⚠ API: '+e.message.slice(0,60),'warn');
+        parsed = null;
+      }
+    }
+  }
+
+  // Jika API tidak ada atau gagal bukan CORS — minta user paste JSON manual
+  if(!parsed){
+    showManualPasteMode(fname, b64, keyToUse);
+    return;
+  }
+
+  await step(3, 'Mencocokkan harga database...');
+  await delay(250);
+  await step(4, 'Menyiapkan review...');
+  await delay(200);
+  S.forEach((s,i)=>{ document.getElementById(s).className='sdot done'; document.getElementById(s).textContent='✓'; });
+  curParsed = parsed;
+  showReview(parsed);
+}
+
+function showManualPasteMode(fname, b64, key){
+  // Reset steps
+  ['sd1','sd2','sd3','sd4','sd5'].forEach(s=>{ const el=document.getElementById(s); el.className='sdot done'; el.textContent='✓'; });
+  document.getElementById('up2').style.display='none';
+  document.getElementById('up1').style.display='none';
+
+  // Show manual paste UI
+  let mp = document.getElementById('up-manual-paste');
+  if(!mp){
+    mp = document.createElement('div');
+    mp.id = 'up-manual-paste';
+    document.getElementById('up1').parentNode.insertBefore(mp, document.getElementById('up2'));
+  }
+
+  const hasKey = !!key;
+  mp.style.display='block';
+  mp.innerHTML = `
+    <div style="background:var(--surface);border:1.5px solid var(--amber-bd);border-radius:var(--rl);padding:20px;margin-bottom:14px">
+      <div style="font-size:15px;font-weight:700;color:var(--amber);margin-bottom:8px">⚠ Browser Memblokir Koneksi API</div>
+      <div style="font-size:12px;color:var(--ink2);line-height:1.7;margin-bottom:14px">
+        Browser memblokir panggilan API langsung karena alasan keamanan (CORS policy). 
+        Ini bukan masalah API Key — ini batasan teknis browser standar.<br><br>
+        <strong style="color:var(--ink)">Solusi: Upload PDF ke Claude.ai chat ini, copy hasilnya, paste di bawah.</strong>
+      </div>
+      <div style="background:var(--blue-bg);border:1.5px solid var(--blue-bd);border-radius:var(--r);padding:14px;margin-bottom:14px">
+        <div style="font-size:12px;font-weight:600;color:var(--blue);margin-bottom:8px">📋 Cara Cepat (2 menit):</div>
+        <div style="font-size:12px;color:var(--ink2);line-height:1.9">
+          <strong style="color:var(--ink)">1.</strong> Buka tab baru → pergi ke <a href="https://claude.ai" target="_blank" style="color:var(--blue);font-weight:600">claude.ai</a><br>
+          <strong style="color:var(--ink)">2.</strong> Upload file PDF PO Anda ke chat<br>
+          <strong style="color:var(--ink)">3.</strong> Ketik perintah ini ke Claude:
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--blue-bd);border-radius:var(--r);padding:10px 12px;margin:8px 0;font-family:var(--mono);font-size:11px;color:var(--ink);line-height:1.6">Baca PO ini dan kembalikan HANYA JSON ini (isi semua field, tanpa teks lain):<br>{"orderNo":"","date":"YYYY-MM-DD","supplier":"","jbIom":"","refPwr":"","allocation":"","top":"","tod":"","items":[{"no":1,"description":"","qty":0,"um":"","unitPrice":0,"amount":0}]}<br>PENTING: unitPrice & amount = angka murni tanpa titik ribuan</div>
+        <button onclick="
+          navigator.clipboard.writeText('Baca PO ini dan kembalikan HANYA JSON ini (isi semua field, tanpa teks lain):{"orderNo":"","date":"YYYY-MM-DD","supplier":"","jbIom":"","refPwr":"","allocation":"","top":"","tod":"","items":[{"no":1,"description":"","qty":0,"um":"","unitPrice":0,"amount":0}]}\nPENTING: unitPrice & amount = angka murni tanpa titik ribuan');
+          this.textContent='✓ Prompt di-copy!';setTimeout(()=>this.textContent='📋 Copy Prompt Ini',1500)" 
+          style="background:var(--blue);color:#fff;border:none;border-radius:var(--r);padding:7px 14px;font-size:12px;font-family:var(--sans);font-weight:500;cursor:pointer">
+          📋 Copy Prompt Ini
+        </button>
+        <div style="font-size:12px;color:var(--ink2);line-height:1.6;margin-top:8px">
+          <strong style="color:var(--ink)">4.</strong> Claude akan balas dengan JSON → copy semua teks JSON-nya<br>
+          <strong style="color:var(--ink)">5.</strong> Paste di kotak di bawah → klik Proses
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-family:var(--mono);color:var(--ink2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Paste Hasil JSON dari Claude:</div>
+        <textarea id="jsonPasteArea" placeholder='{"orderNo":"2026/BPN-L-0295","date":"2026-04-21","supplier":"BANGUN PERKASA, UD","items":[...]}' 
+          style="width:100%;height:140px;background:var(--bg2);border:1.5px solid var(--border2);border-radius:var(--r);color:var(--ink);font-family:var(--mono);font-size:11px;padding:10px;outline:none;resize:vertical;line-height:1.5" 
+          oninput="validateJsonPaste(this)"></textarea>
+        <div id="jsonPasteStatus" style="font-size:11px;margin-top:4px;font-family:var(--mono);color:var(--ink3)">Belum ada JSON...</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button onclick="processJsonPaste()" class="btn btn-success">✓ Proses JSON → Review</button>
+          <button onclick="resetUp();document.getElementById('up-manual-paste').style.display='none'" class="btn btn-ghost">✕ Batal</button>
+          <button onclick="loadDemo()" class="btn btn-ghost" style="margin-left:auto">🎯 Pakai Demo</button>
+        </div>
+      </div>
+    </div>`;
+  mp.style.display='block';
+}
+
+function validateJsonPaste(ta){
+  const st=document.getElementById('jsonPasteStatus');
+  const v=ta.value.trim();
+  if(!v){st.textContent='Belum ada JSON...';st.style.color='var(--ink3)';return;}
+  try{
+    const j=JSON.parse(v);
+    const n=Array.isArray(j.items)?j.items.length:0;
+    st.textContent='✓ JSON valid — '+n+' item ditemukan';
+    st.style.color='var(--green)';
+  }catch(e){
+    st.textContent='✗ JSON belum valid — periksa format';
+    st.style.color='var(--red)';
+  }
+}
+
+function processJsonPaste(){
+  const ta=document.getElementById('jsonPasteArea');
+  if(!ta){toast('⚠ Area paste tidak ditemukan','warn');return;}
+  const v=ta.value.trim();
+  if(!v){toast('⚠ Paste JSON dulu dari Claude','warn');return;}
+  let parsed;
+  try{
+    let raw=v.replace(/^```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'').trim();
+    const si=raw.indexOf('{'),ei=raw.lastIndexOf('}');
+    if(si>=0&&ei>si) raw=raw.slice(si,ei+1);
+    parsed=JSON.parse(raw);
+    if(!Array.isArray(parsed.items)||parsed.items.length===0) throw new Error('Items kosong');
+    parsed.items=parsed.items.map(it=>({
+      ...it,
+      qty:parseFloat(String(it.qty||0).replace(/\./g,'').replace(',','.'))||0,
+      unitPrice:parseFloat(String(it.unitPrice||0).replace(/\./g,'').replace(',','.'))||0,
+      amount:parseFloat(String(it.amount||0).replace(/\./g,'').replace(',','.'))||0,
+    }));
+  }catch(e){
+    toast('⚠ Format JSON tidak valid: '+e.message,'warn');return;
+  }
+  document.getElementById('up-manual-paste').style.display='none';
+  curParsed=parsed;
+  showReview(parsed);
+  toast('✓ '+parsed.items.length+' item siap direview','success');
+}
+
+
+async function loadDemo(){
+  document.getElementById('up1').style.display='none';
+  document.getElementById('up2').style.display='block';
+  document.getElementById('up3').style.display='none';
+  document.getElementById('parseFileName').textContent='Demo PO — 0295_26_BPN_Bangun_Perkasa.pdf';
+  const S=['sd1','sd2','sd3','sd4','sd5'],L=['sl1','sl2','sl3','sl4','sl5'];
+  const msgs=['Memuat data demo PO...','AI menganalisis struktur...','Mengekstrak 11 item...','Mencocokkan harga lama...','Menyiapkan review...'];
+  S.forEach(s=>{const el=document.getElementById(s);el.className='sdot';el.textContent=s.slice(2);});
+  for(let i=0;i<5;i++){
+    if(i>0){const p=document.getElementById(S[i-1]);p.className='sdot done';p.textContent='✓';}
+    document.getElementById(S[i]).className='sdot act';document.getElementById(S[i]).textContent='…';
+    document.getElementById(L[i]).textContent=msgs[i];await delay(400);
+  }
+  document.getElementById(S[4]).className='sdot done';document.getElementById(S[4]).textContent='✓';
+  await delay(200);
+  curParsed=demoData();showReview(curParsed);
+}
+
+function demoData(){
+  return{orderNo:'2026/BPN-L-0295',date:'2026-04-21',supplier:'BANGUN PERKASA, UD',jbIom:'MHB.1002/2026',refPwr:'2026/BPN-0472',allocation:'JPC BPN - Material Atap, Dinding, Lantai Ruang HSE',top:'30 Days After Invoice Received FA',tod:'ETA MAX 2-3 Days ARO',items:[
+    {no:1,description:'Baja Ringan C75 x 0.75 x 6 meter',qty:48,um:'Btg',unitPrice:98000,amount:4704000},
+    {no:2,description:'Baja Ringan Reng TR MX 110-45 x 6 meter',qty:21,um:'Btg',unitPrice:79000,amount:1659000},
+    {no:3,description:'Baja Ringan Hollow 40 x 40 x 0.4 x 4 meter',qty:12,um:'Btg',unitPrice:35000,amount:420000},
+    {no:4,description:'Floordeck / Bondex Galvanis 1m x 2.6m x 0.65mm',qty:12,um:'Lembar',unitPrice:363000,amount:4356000},
+    {no:5,description:'Gypsum 1.2 m x 2.4 m x 9 mm',qty:12,um:'Lembar',unitPrice:70000,amount:840000},
+    {no:6,description:'Atap Zincalume Uk 0.8m x 0.35mm Panjang 3m Silver',qty:21,um:'Lembar',unitPrice:186000,amount:3906000},
+    {no:7,description:'Atap Zincalume Uk 0.8m x 0.35mm Panjang 2.5m Silver',qty:11,um:'Lembar',unitPrice:155000,amount:1705000},
+    {no:8,description:'Plafon PVC 20 cm x 8 mm x 4 m',qty:32,um:'Lembar',unitPrice:57000,amount:1824000},
+    {no:9,description:'Baut Baja Ringan Uk 10x25 mm',qty:1000,um:'Pcs',unitPrice:450,amount:450000},
+    {no:10,description:'Baut Roofing Uk 12x70 mm',qty:400,um:'Pcs',unitPrice:750,amount:300000},
+    {no:11,description:'Pipa PVC dia 3" x 4 m',qty:8,um:'Btg',unitPrice:225000,amount:1800000},
+  ]};
+}
+
+// ── MATCH LOGIC ──
+function simScore(a,b){
+  const ta=new Set(a.split(/[\s\/\-\.\,\"\'x]+/).filter(t=>t.length>2));
+  const tb=new Set(b.split(/[\s\/\-\.\,\"\'x]+/).filter(t=>t.length>2));
+  let ov=0;ta.forEach(t=>{if(tb.has(t))ov++;});
+  return ov/Math.max(ta.size,tb.size,1);
+}
+function findMatch(desc){
+  const d=desc.toLowerCase();
+  let best=null,bs=0;
+  DB.forEach(r=>{
+    const s=Math.max(simScore(d,r.stdName.toLowerCase()),simScore(d,r.rawName.toLowerCase()));
+    if(s>bs){bs=s;best=r;}
+  });
+  if(bs>0.65)return{type:'exact',db:best,score:bs};
+  if(bs>0.3)return{type:'similar',db:best,score:bs};
+  return{type:'new',db:null,score:0};
+}
+
+function catGuess(d){
+  d=d.toLowerCase();
+  const m=[
+    [['baja','hollow','reng','floordeck','bondex','gypsum','atap','zincalume','plafon','wiremesh'],'Material Bangunan'],
+    [['baut','roofing','bolt','mur','stud'],'Fastener'],
+    [['pipa','pipe','selang','hose'],'Pipa & Selang'],
+    [['bearing','bantalan'],'Bearing'],
+    [['solar','bbm','fuel','hsd'],'BBM / Fuel'],
+    [['grease','oli','oil','rimula','lubri'],'Pelumas / Oli'],
+    [['filter','seal','gasket'],'Filter & Seal'],
+    [['belt','conveyor'],'Belt & Conveyor'],
+    [['motor','pump','pompa','gear'],'Mesin & Motor'],
+    [['plate','plat','besi','steel'],'Material Besi'],
+    [['transport','sewa','mob'],'Transport & Sewa'],
+  ];
+  for(const[kws,cat]of m) if(kws.some(k=>d.includes(k)))return cat;
+  return'Lainnya';
+}
+
+// ── SHOW REVIEW ──
+function showReview(data){
+  document.getElementById('up2').style.display='none';
+  document.getElementById('up3').style.display='block';
+  document.getElementById('revPONo').textContent=data.orderNo||'–';
+  // Jika perlu API key, tampilkan warning di title
+  if(data._needsApiKey){
+    document.getElementById('revTitle').textContent='⚠ API Key diperlukan untuk membaca PDF ini';
+    document.getElementById('revTitle').style.color='var(--amber)';
+    // Tampilkan info box
+    const cb = document.querySelector('.confirm-bar');
+    if(cb){
+      cb.style.background='var(--amber-bg)';cb.style.borderColor='var(--amber-bd)';
+      cb.querySelector('.cb-msg').style.color='var(--amber)';
+    }
+  }else{
+    document.getElementById('revTitle').textContent=`✓ PO ${data.orderNo} — ${data.items.length} Item Berhasil Dibaca`;
+    document.getElementById('revTitle').style.color='';
+  }
+  document.getElementById('revSub').textContent=`${data.supplier} · ${data.date} · ${data.allocation||''}`;
+  document.getElementById('poGrid').innerHTML=[
+    {l:'Supplier',v:data.supplier},{l:'JB/IOM (MHB)',v:data.jbIom},
+    {l:'Ref PWR',v:data.refPwr},{l:'Term of Payment',v:data.top},
+    {l:'Term of Delivery',v:data.tod},{l:'Alokasi',v:data.allocation},
+    {l:'Tanggal PO',v:data.date},
+    {l:'Total Nilai',v:fmtRp(data.items.reduce((a,i)=>a+(i.amount||0),0))},
+  ].map(f=>`<div class="po-f"><div class="po-fl">${f.l}</div><div class="po-fv">${f.v||'–'}</div></div>`).join('');
+
+  const items=data.items.map((it,i)=>({...it,match:findMatch(it.description),idx:i,selectedUnits:[]}));
+  curParsed._items=items;
+  renderRevBody(items);updateSaveCnt();
+}
+
+function renderRevBody(items){
+  document.getElementById('revCnt').textContent=`${items.length} item dari PDF`;
+  document.getElementById('revBody').innerHTML=items.map((it,i)=>{
+    const m=it.match,pP=m.db?.unitPrice,cP=it.unitPrice;
+    const dn=pP?((cP-pP)/pP*100):null;
+    const mEl=m.type==='exact'?`<span class="badge b-green">✓ Match ${(m.score*100).toFixed(0)}%</span>`:
+               m.type==='similar'?`<span class="badge b-amber">≈ Mirip ${(m.score*100).toFixed(0)}%</span>`:
+               `<span class="badge b-blue">★ Item Baru</span>`;
+    const dEl=dn===null?'<span class="dp dp-new">Pertama</span>':
+              dn>0?`<span class="dp dp-up">↑${dn.toFixed(1)}%</span>`:
+              dn<0?`<span class="dp dp-dn">↓${Math.abs(dn).toFixed(1)}%</span>`:
+              '<span class="dp dp-same">=</span>';
+    const units=it.selectedUnits||[];
+    return`<tr>
+      <td><input type="checkbox" checked id="rc_${i}" onchange="updateSaveCnt()" style="width:14px;height:14px;accent-color:var(--blue);cursor:pointer"></td>
+      <td class="td-mono" style="color:var(--ink3)">${it.no}</td>
+      <td><div style="font-size:11px;font-weight:500;max-width:180px">${it.description}</div><div style="font-size:9px;color:var(--ink3);margin-top:1px">${catGuess(it.description)}</div></td>
+      <td><div style="font-size:10px;color:var(--blue);max-width:170px">${m.db?m.db.stdName:'<em style="color:var(--ink3)">Item baru</em>'}</div></td>
+      <td>${mEl}</td>
+      <td class="td-mono">${fmtN(it.qty)}</td>
+      <td style="color:var(--ink3);font-size:10px">${it.um||'–'}</td>
+      <td class="td-price">${fmtRp(cP)}</td>
+      <td class="td-mono" style="color:var(--ink3);font-size:10px">${pP?fmtRp(pP):'–'}</td>
+      <td>${dEl}</td>
+      <td class="td-mono" style="color:var(--ink2)">${fmtRp(it.amount)}</td>
+      <td>
+        <div style="display:flex;flex-wrap:wrap;gap:2px;margin-bottom:3px" id="runit_${i}">
+          ${units.length?units.map(u=>`<span class="badge b-blue" style="font-size:8px">${u}</span>`).join(''):'<span style="font-size:9px;color:var(--ink3)">–</span>'}
+        </div>
+        <button class="btn btn-ghost btn-xs" onclick="openUnitOv('rev',${i},'${it.description.slice(0,25).replace(/['"]/g,'')}')">+ Unit</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function updateSaveCnt(){document.getElementById('saveCnt').textContent=document.querySelectorAll('#revBody input[type=checkbox]:checked').length;}
+function togAll(v){document.querySelectorAll('#revBody input[type=checkbox]').forEach(c=>c.checked=v);updateSaveCnt();}
+
+function doSave(){
+  if(!curParsed)return;
+  let saved=0;
+  const cbs=[...document.querySelectorAll('#revBody input[type=checkbox]')];
+  cbs.forEach((cb,i)=>{
+    if(!cb.checked)return;
+    const it=curParsed._items[i],m=it.match;
+    const pv=m.db?m.db.unitPrice:null;
+    DB.unshift({
+      id:nextId(),code:m.db?m.db.code:nextCode(),
+      stdName:m.db?m.db.stdName:it.description,
+      rawName:it.description,
+      category:m.db?m.db.category:catGuess(it.description),
+      unitPrice:it.unitPrice,prevPrice:pv,
+      qty:it.qty,um:it.um||'–',
+      tglPO:curParsed.date,noPO:curParsed.orderNo,
+      supplier:curParsed.supplier,
+      units:it.selectedUnits||[],
+      project:'JPC',notes:'',
+    });
+    saved++;
+  });
+  PO_HIST.unshift({orderNo:curParsed.orderNo,supplier:curParsed.supplier,date:curParsed.date,allocation:curParsed.allocation,count:saved,jbIom:curParsed.jbIom});
+  saveDB();updateSidebar();
+  toast(`✓ ${saved} item berhasil disimpan ke database`,'success');
+  resetUp();nav('db');
+}
+function resetUp(){
+  curParsed=null;
+  document.getElementById('up1').style.display='block';
+  document.getElementById('up2').style.display='none';
+  document.getElementById('up3').style.display='none';
+  document.getElementById('pdfIn').value='';
+}
+
+// ══════════════════════════════════════════════
+// TREND
+// ══════════════════════════════════════════════
+function fillTrendSel(){
+  const sel=document.getElementById('trendSel');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">── Pilih Item ──</option>';
+  [...new Set(DB.map(r=>r.stdName))].sort().forEach(n=>{
+    const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);
+  });
+  if(cur)sel.value=cur;
+}
+function goTrend(name,e){if(e)e.stopPropagation();nav('trend');setTimeout(()=>{document.getElementById('trendSel').value=name;renderTrend();},50);}
+function renderTrend(){
+  const name=document.getElementById('trendSel').value;
+  const c=document.getElementById('trendContent');
+  if(!name){c.innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Pilih item untuk melihat trend harga</div>';return;}
+  const rows=DB.filter(r=>r.stdName===name).sort((a,b)=>a.tglPO.localeCompare(b.tglPO));
+  if(!rows.length){c.innerHTML='<div class="empty">Data tidak ditemukan</div>';return;}
+  const prices=rows.map(r=>r.unitPrice),qtys=rows.map(r=>r.qty),labels=rows.map(r=>r.tglPO.slice(0,7));
+  const pFirst=prices[0],pLast=prices[prices.length-1];
+  const pCh=prices.length>1?((pLast-pFirst)/pFirst*100).toFixed(1):0;
+  const allUnits=[...new Set(rows.flatMap(r=>r.units||[]))];
+  const suppliers=[...new Set(rows.map(r=>r.supplier))];
+  Object.values(tCharts).forEach(ch=>{try{ch.destroy();}catch(e){}});tCharts={};
+
+  c.innerHTML=`
+  <div class="trend-card">
+    <div style="font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--ink)">${name}</div>
+    <div style="font-size:10px;color:var(--ink3);font-family:var(--mono);margin-top:2px">${rows[0].category} · ${rows.length} transaksi · ${rows[0].tglPO} s/d ${rows[rows.length-1].tglPO}</div>
+    <div class="trend-stats">
+      <div class="ts-b"><div class="ts-l">Harga Pertama</div><div class="ts-v">${fmtRp(pFirst)}</div></div>
+      <div class="ts-b"><div class="ts-l">Harga Terakhir</div><div class="ts-v">${fmtRp(pLast)}</div></div>
+      <div class="ts-b"><div class="ts-l">Total Perubahan</div><div class="ts-v ${pCh>0?'up':'dn'}">${pCh>0?'+':''}${pCh}%</div></div>
+      <div class="ts-b"><div class="ts-l">Frekuensi Order</div><div class="ts-v">${rows.length}×</div></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+    <div class="trend-card"><div class="sec-t">TREND HARGA SATUAN (Rp)</div><div class="chart-h"><canvas id="tc1"></canvas></div></div>
+    <div class="trend-card"><div class="sec-t">TREND QTY ORDER</div><div class="chart-h"><canvas id="tc2"></canvas></div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+    <div class="trend-card"><div class="sec-t">UNIT ALOKASI</div><div style="display:flex;flex-wrap:wrap;gap:4px">${allUnits.length?allUnits.map(u=>`<span class="badge b-blue">${u}</span>`).join(''):'<span style="color:var(--ink3);font-size:11px">Belum ada unit alokasi</span>'}</div></div>
+    <div class="trend-card"><div class="sec-t">SUPPLIER</div><div style="display:flex;flex-wrap:wrap;gap:4px">${suppliers.map(s=>`<span class="badge b-gray">${s}</span>`).join('')}</div></div>
+  </div>
+  <div class="tbl-card"><table>
+    <thead><tr><th>TGL PO</th><th>HARGA SATUAN</th><th>DELTA</th><th>QTY</th><th>TOTAL NILAI</th><th>UNIT ALOKASI</th><th>NO PO</th><th>SUPPLIER</th></tr></thead>
+    <tbody>${rows.map((r,i)=>{
+      const prv=i>0?rows[i-1].unitPrice:null;
+      const dn=prv?((r.unitPrice-prv)/prv*100):null;
+      const dEl=dn===null?'–':dn>0?`<span class="dp dp-up">↑${dn.toFixed(1)}%</span>`:`<span class="dp dp-dn">↓${Math.abs(dn).toFixed(1)}%</span>`;
+      return`<tr>
+        <td class="td-mono" style="color:var(--ink3)">${r.tglPO}</td>
+        <td class="td-price">${fmtRp(r.unitPrice)}</td>
+        <td>${dEl}</td>
+        <td class="td-mono">${fmtN(r.qty)} ${r.um}</td>
+        <td class="td-mono">${fmtRp(r.unitPrice*(r.qty||1))}</td>
+        <td>${(r.units||[]).map(u=>`<span class="badge b-blue" style="font-size:8px;margin:1px">${u}</span>`).join('')||'–'}</td>
+        <td class="td-mono" style="color:var(--blue);font-size:9px">${r.noPO||'–'}</td>
+        <td style="font-size:10px;color:var(--ink3)">${r.supplier}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+  setTimeout(()=>{
+    const gridColor='rgba(0,0,0,.05)',tickColor='#A8A49D',tickFont={size:9};
+    tCharts.p=new Chart(document.getElementById('tc1'),{type:'line',data:{labels,datasets:[{label:'Harga',data:prices,borderColor:'#1C4080',backgroundColor:'rgba(28,64,128,.06)',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:'#1C4080',pointBorderColor:'#fff',pointBorderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>fmtRp(v),color:tickColor,font:tickFont},grid:{color:gridColor}},x:{ticks:{color:tickColor,font:tickFont,maxRotation:45},grid:{color:gridColor}}}}});
+    tCharts.q=new Chart(document.getElementById('tc2'),{type:'bar',data:{labels,datasets:[{label:'Qty',data:qtys,backgroundColor:'rgba(26,107,60,.6)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v.toLocaleString('id-ID'),color:tickColor,font:tickFont},grid:{color:gridColor}},x:{ticks:{color:tickColor,font:tickFont,maxRotation:45},grid:{color:gridColor}}}}});
+  },100);
+}
+
+// ══════════════════════════════════════════════
+// NORMALIZE
+// ══════════════════════════════════════════════
+function renderNorm(){
+  const pending=NORM_GROUPS.filter(g=>!g.ok),done=NORM_GROUPS.filter(g=>g.ok);
+  document.getElementById('nb-norm-cnt').textContent=pending.length;
+  let html='';
+  if(pending.length){
+    html+=`<div class="sec-t" style="margin-bottom:10px">${pending.length} GRUP MENUNGGU REVIEW</div>`;
+    pending.forEach(g=>{
+      const i=NORM_GROUPS.indexOf(g);
+      html+=`<div class="norm-item">
+        <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:8px">
+          <div style="flex:1">
+            <div style="font-size:9px;color:var(--ink3);font-family:var(--mono);margin-bottom:5px">${g.count} transaksi · <span class="badge ${catBadge(g.category)}">${g.category}</span> · Similaritas ${g.sim}%</div>
+            <input type="text" class="norm-std" value="${g.std}" id="ns_${i}" placeholder="Nama standar...">
+            <div class="sim-b"><div class="sim-f" style="width:${g.sim}%"></div></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;padding-top:20px">
+            <button class="btn btn-success btn-sm" onclick="approveGrp(${i})">✓ Approve</button>
+            <button class="btn btn-ghost btn-sm" onclick="skipGrp(${i})">Skip</button>
+          </div>
+        </div>
+        <div style="font-size:9px;color:var(--ink3);font-family:var(--mono);margin-bottom:5px">VARIAN DITEMUKAN:</div>
+        <div class="norm-vlist">${g.variants.map(v=>`<span class="nv">${v}</span>`).join('')}</div>
+      </div>`;
+    });
+  }
+  if(done.length){
+    html+=`<div class="divider"></div><div class="sec-t" style="color:var(--green)">${done.length} SUDAH DIAPPROVE</div>`;
+    done.forEach(g=>{
+      const i=NORM_GROUPS.indexOf(g);
+      html+=`<div class="norm-item" style="opacity:.6;border-color:var(--green-bd)">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div><span class="badge b-green" style="margin-right:6px">✓</span><span style="font-size:13px;font-weight:600">${g.std}</span><span style="font-size:9px;color:var(--ink3);margin-left:8px;font-family:var(--mono)">${g.count} transaksi · ${g.variants.length} varian</span></div>
+          <button class="btn btn-ghost btn-xs" onclick="NORM_GROUPS[${i}].ok=false;renderNorm()">Revisi</button>
+        </div>
+      </div>`;
+    });
+  }
+  if(!pending.length&&!done.length) html='<div class="empty">Tidak ada grup normalisasi.</div>';
+  document.getElementById('normContent').innerHTML=html;
+}
+function approveGrp(i){
+  const std=(document.getElementById('ns_'+i)?.value||'').trim()||NORM_GROUPS[i].std;
+  NORM_GROUPS[i].std=std;NORM_GROUPS[i].ok=true;
+  DB.forEach(r=>{if(NORM_GROUPS[i].variants.some(v=>r.rawName.toLowerCase().includes(v.toLowerCase().slice(0,12))))r.stdName=std;});
+  saveDB();renderNorm();toast('✓ Approved: '+std,'success');
+}
+function skipGrp(i){NORM_GROUPS[i].ok=true;renderNorm();}
+function approveAll(){
+  NORM_GROUPS.filter(g=>!g.ok).forEach((g,_,__)=>{
+    const i=NORM_GROUPS.indexOf(g);
+    const inp=document.getElementById('ns_'+i);
+    const std=(inp?.value||'').trim()||g.std;
+    g.std=std;g.ok=true;
+    DB.forEach(r=>{if(g.variants.some(v=>r.rawName.toLowerCase().includes(v.toLowerCase().slice(0,12))))r.stdName=std;});
+  });
+  saveDB();renderNorm();toast('✓ Semua grup diapprove','success');
+}
+
+// ══════════════════════════════════════════════
+// HISTORY
+// ══════════════════════════════════════════════
+function renderHist(){
+  const c=document.getElementById('histContent');
+  if(!PO_HIST.length){c.innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Belum ada PO yang diproses.</div>';return;}
+  c.innerHTML=PO_HIST.map(h=>`
+  <div class="hi">
+    <div class="hi-icon">📄</div>
+    <div class="hi-main"><div class="hi-t">${h.orderNo}</div><div class="hi-s">${h.supplier} · ${h.jbIom||'–'} · ${h.allocation||'–'}</div></div>
+    <div class="hi-r"><div class="hi-n">${h.count}</div><div class="hi-d">${h.date} · item tersimpan</div></div>
+  </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// UNIT OVERLAY
+// ══════════════════════════════════════════════
+function populateOvUSug(){
+  document.getElementById('ovUSug').innerHTML=UNITS.slice(0,10).map(u=>`<button class="btn btn-ghost btn-xs" style="font-family:var(--mono)" onclick="addU('${u.code}','ov')">${u.code}</button>`).join('');
+}
+function populateMnUSug(){
+  document.getElementById('mnUSug').innerHTML=UNITS.slice(0,8).map(u=>`<button class="btn btn-ghost btn-xs" style="font-family:var(--mono)" onclick="addU('${u.code}','mn')">${u.code}</button>`).join('');
+}
+function addU(code,ctx){
+  if(ctx==='ov'&&!ovUBuf.includes(code)){ovUBuf.push(code);renderOvTags();}
+  else if(ctx==='mn'&&!mnUBuf.includes(code)){mnUBuf.push(code);renderMnTags();}
+}
+function utKey(e,ctx){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const iid=ctx==='ov'?'ovUIn':'mnUIn';
+    const v=document.getElementById(iid).value.trim().toUpperCase();
+    if(!v)return;
+    addU(v,ctx);document.getElementById(iid).value='';
+  }
+}
+function renderOvTags(){
+  const c=document.getElementById('ovUTags'),inp=document.getElementById('ovUIn');
+  c.innerHTML='';c.appendChild(inp);
+  ovUBuf.forEach((u,i)=>{const t=document.createElement('span');t.className='utag';t.innerHTML=u+`<span class="rm" onclick="ovUBuf.splice(${i},1);renderOvTags()">✕</span>`;c.insertBefore(t,inp);});
+}
+function renderMnTags(){
+  const c=document.getElementById('mnUTags'),inp=document.getElementById('mnUIn');
+  c.innerHTML='';c.appendChild(inp);
+  mnUBuf.forEach((u,i)=>{const t=document.createElement('span');t.className='utag';t.innerHTML=u+`<span class="rm" onclick="mnUBuf.splice(${i},1);renderMnTags()">✕</span>`;c.insertBefore(t,inp);});
+}
+function openUnitOv(mode,idx,desc){
+  ovCtx={mode,idx};
+  document.getElementById('unitOvSub').textContent=mode==='rev'?`Item #${idx+1}: ${desc}`:'Tambah unit';
+  ovUBuf=mode==='rev'?[...(curParsed._items[idx]?.selectedUnits||[])]:[]; 
+  renderOvTags();populateOvUSug();
+  document.getElementById('unitOv').classList.add('show');
+}
+function closeUnitOv(){document.getElementById('unitOv').classList.remove('show');}
+function saveUnitOv(){
+  if(ovCtx?.mode==='rev'){
+    curParsed._items[ovCtx.idx].selectedUnits=[...ovUBuf];
+    const d=document.getElementById('runit_'+ovCtx.idx);
+    if(d) d.innerHTML=ovUBuf.length?ovUBuf.map(u=>`<span class="badge b-blue" style="font-size:8px">${u}</span>`).join(''):'<span style="font-size:9px;color:var(--ink3)">–</span>';
+    toast('✓ Unit alokasi disimpan','success');
+  }
+  closeUnitOv();
+}
+
+// ══════════════════════════════════════════════
+// MANUAL INPUT
+// ══════════════════════════════════════════════
+function suggestName(){
+  const raw=document.getElementById('mn_raw').value.toLowerCase();
+  const sg=document.getElementById('mnSug');sg.innerHTML='';
+  if(raw.length<4)return;
+  const matches=DB.filter(r=>simScore(raw,r.stdName.toLowerCase())>0.25||r.stdName.toLowerCase().includes(raw.slice(0,8))).slice(0,4);
+  if(matches.length) document.getElementById('mn_std').value=matches[0].stdName;
+  matches.forEach(m=>{
+    const b=document.createElement('button');b.className='badge b-green';b.style.cssText='cursor:pointer;margin:2px';b.textContent=m.stdName;
+    b.onclick=()=>document.getElementById('mn_std').value=m.stdName;sg.appendChild(b);
+  });
+  const c=catGuess(raw);if(c) document.getElementById('mn_cat').value=c;
+}
+function saveManual(){
+  const raw=document.getElementById('mn_raw').value.trim();
+  const std=document.getElementById('mn_std').value.trim()||raw;
+  if(!raw){toast('⚠ Nama barang wajib diisi','warn');return;}
+  const prev=DB.find(r=>r.stdName===std);
+  DB.unshift({
+    id:nextId(),code:document.getElementById('mn_code').value.trim()||nextCode(),
+    stdName:std,rawName:raw,category:document.getElementById('mn_cat').value,
+    unitPrice:parseFloat(document.getElementById('mn_price').value)||0,
+    prevPrice:prev?.unitPrice||null,
+    qty:parseFloat(document.getElementById('mn_qty').value)||0,
+    um:document.getElementById('mn_um').value,
+    tglPO:document.getElementById('mn_tgl').value,
+    noPO:document.getElementById('mn_nopo').value,
+    project:document.getElementById('mn_proj').value,
+    supplier:document.getElementById('mn_sup').value,
+    units:[...mnUBuf],notes:document.getElementById('mn_note').value,
+  });
+  saveDB();clearManual();nav('db');toast('✓ Item "'+std+'" berhasil disimpan','success');
+}
+function clearManual(){
+  ['mn_raw','mn_std','mn_code','mn_price','mn_qty','mn_nopo','mn_sup','mn_note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mn_tgl').value=new Date().toISOString().slice(0,10);
+  mnUBuf=[];renderMnTags();document.getElementById('mnSug').innerHTML='';
+}
+
+// ══════════════════════════════════════════════
+// SETTINGS & API KEY
+// ══════════════════════════════════════════════
+function saveApiKey(){
+  const k=document.getElementById('apiKeyInput').value.trim();
+  if(!k){toast('⚠ Masukkan API key','warn');return;}
+  if(!k.startsWith('sk-ant')){toast('⚠ Format API key tidak valid (harus dimulai sk-ant-...)','warn');return;}
+  API_KEY=k;localStorage.setItem('jpc_apikey',k);
+  updateApiStatus();toast('✓ API Key disimpan','success');
+}
+function toggleShowKey(){
+  const i=document.getElementById('apiKeyInput');
+  i.type=i.type==='password'?'text':'password';
+}
+function updateApiStatus(){
+  const pill=document.getElementById('apiStatusPill');
+  const box=document.getElementById('apiStatusBox');
+  if(API_KEY){
+    if(pill){pill.className='api-pill ok';pill.innerHTML='<span class="api-dot"></span>API Terhubung';}
+    if(box){box.style.display='block';box.style.background='var(--green-bg)';box.style.border='1px solid var(--green-bd)';box.style.color='var(--green)';box.textContent='✓ API Key aktif — PDF parsing tersedia';}
+  }else{
+    if(pill){pill.className='api-pill warn';pill.innerHTML='<span class="api-dot"></span>API Key Belum Diset';}
+    if(box){box.style.display='none';}
+  }
+}
+function checkApiStatus(){
+  // Re-load API key from storage each time we visit upload panel
+  const storedKey = localStorage.getItem('jpc_apikey')||'';
+  if(storedKey && !API_KEY) API_KEY = storedKey;
+  if(API_KEY && document.getElementById('apiKeyInput'))
+    document.getElementById('apiKeyInput').value = API_KEY;
+  updateApiStatus();
+  const w=document.getElementById('apiWarnBox');
+  if(w) w.style.display=API_KEY?'none':'block';
+}
+function loadConfig(){
+  const co=localStorage.getItem('jpc_company')||'PT Jakarta Prima Cranes';
+  const cd=localStorage.getItem('jpc_code')||'JPC';
+  document.getElementById('cfg_company').value=co;
+  document.getElementById('cfg_code').value=cd;
+}
+function saveConfig(){
+  localStorage.setItem('jpc_company',document.getElementById('cfg_company').value);
+  localStorage.setItem('jpc_code',document.getElementById('cfg_code').value);
+  toast('✓ Pengaturan disimpan','success');
+}
+
+// ══════════════════════════════════════════════
+// DATA MANAGEMENT
+// ══════════════════════════════════════════════
+function exportCSV(){
+  const h=['Kode','Nama Standar','Nama Raw','Kategori','Harga Terakhir (Rp)','Harga Sebelumnya (Rp)','Delta %','Qty','Satuan','Tgl PO','No PO','Supplier','Unit Alokasi','Proyek'];
+  const rows=DB.map(r=>{
+    const d=r.prevPrice?((r.unitPrice-r.prevPrice)/r.prevPrice*100).toFixed(1):'';
+    return[r.code,r.stdName,r.rawName,r.category,r.unitPrice,r.prevPrice||'',d,r.qty,r.um,r.tglPO,r.noPO||'',r.supplier,(r.units||[]).join(';'),r.project].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',');
+  });
+  const csv='sep=,\n'+h.join(',')+'\n'+rows.join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='JPC_Procurement_DB_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  toast('✓ CSV diexport ('+DB.length+' item)','success');
+}
+function exportJSON(){
+  const data=JSON.stringify({db:DB,hist:PO_HIST,units:UNITS,exported:new Date().toISOString()},null,2);
+  const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(data);
+  a.download='JPC_Procurement_Backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  toast('✓ JSON backup diexport','success');
+}
+function importJSON(){document.getElementById('importFile').click();}
+function doImport(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(d.db&&Array.isArray(d.db)){
+        if(!confirm(`Import ${d.db.length} item? Data yang ada akan digabung.`))return;
+        const existIds=new Set(DB.map(i=>i.id));
+        d.db.forEach(item=>{if(!existIds.has(item.id))DB.push(item);});
+        if(d.units) UNITS=[...UNITS,...d.units.filter(u=>!UNITS.find(x=>x.code===u.code))];
+        if(d.hist) PO_HIST=[...d.hist,...PO_HIST];
+        saveDB();renderDB();toast('✓ Import berhasil: '+d.db.length+' item','success');
+      }else throw new Error('Format JSON tidak valid');
+    }catch(e){toast('⚠ Import gagal: '+e.message,'error');}
+  };
+  r.readAsText(f);input.value='';
+}
+function clearDB(){
+  if(!confirm('RESET semua data? Semua item akan dihapus permanen!'))return;
+  DB=[];PO_HIST=[];saveDB();renderDB();toast('Database direset','warn');
+}
+
+// ══════════════════════════════════════════════
+// SIDEBAR UPDATE
+// ══════════════════════════════════════════════
+function updateSidebar(){
+  document.getElementById('sf1').textContent=DB.length;
+  document.getElementById('sf2').textContent=PO_HIST.length;
+  document.getElementById('sf3').textContent=DB.filter(r=>r.prevPrice&&r.unitPrice>r.prevPrice).length;
+  document.getElementById('sf4').textContent=DB.filter(r=>r.prevPrice&&r.unitPrice<r.prevPrice).length;
+  document.getElementById('nb-db-cnt').textContent=DB.length;
+  const np=NORM_GROUPS.filter(g=>!g.ok).length;
+  document.getElementById('nb-norm-cnt').textContent=np>0?np:'';
+  document.getElementById('nb-norm-cnt').style.display=np>0?'':'none';
+}
+
+// ══ START ══
+init();
+</script>
+</body>
+</html>
